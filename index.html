@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Nghiệp vụ AMIS Kế toán cho Huyền</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #0056b3;
+        }
+
+        .score-box {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .answers label {
+            display: block;
+            padding: 8px 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .answers label:hover {
+            background: #e2e6ea;
+        }
+
+        .answers input {
+            margin-right: 10px;
+        }
+
+        /* Màu sắc kết quả */
+        .correct-answer {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724;
+        }
+
+        .wrong-answer {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #retryBtn {
+            background: #6c757d;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Ôn tập Nghiệp vụ AMIS Kế toán cho Huyền</h1>
+        <div id="score-box" class="score-box"></div>
+        <div id="quiz-container"></div>
+        <button id="submitBtn" onclick="submitQuiz()">Nộp bài & Xem kết quả</button>
+        <button id="retryBtn" onclick="location.reload()">Làm lại</button>
+    </div>
+
+    <script>
+        const questions = [
+            // Phần 1: TSCĐ
+            {
+                q: "Câu 1: Thao tác ghi giảm TSCĐ trên phần mềm thực hiện như thế nào?",
+                a: ["Chọn TK xử lý giá trị còn lại là TK642", "Chọn TK xử lý giá trị còn lại là TK811", "Chọn TK xử lý giá trị còn lại là TK711", "Không có đáp án nào đúng"],
+                correct: 1
+            },
+            {
+                q: "Câu 2: Khi ghi tăng TSCĐ nhưng không chọn được chứng từ nguồn gốc hình thành, nguyên nhân có thể là gì?",
+                a: ["Chứng từ có giá trị bằng 0", "Mua nhiều TSCĐ nhưng hạch toán 1 dòng", "Hạch toán sai TK nguyên giá (211, 212...)", "Chứng từ đã chọn cho TSCĐ khác", "Cả 4 đáp án trên đều đúng"],
+                correct: 4
+            },
+            {
+                q: "Câu 3: Làm thế nào để kiểm tra lệch giữa TSCĐ và Sổ cái?",
+                a: ["Dùng chức năng Kiểm tra, đối chiếu chứng từ", "Xem Báo cáo đối chiếu tài sản và sổ cái", "Cả 2 đáp án đều đúng"],
+                correct: 2
+            },
+            {
+                q: "Câu 4: Tôi muốn tạm ngừng khấu hao TSCĐ thì làm thế nào?",
+                a: ["Tích ô 'Không tính khấu hao' tại Sổ tài sản", "Tích ô 'Không tính khấu hao' tại tab Ghi tăng", "Cả A và B đều đúng"],
+                correct: 2
+            },
+            {
+                q: "Câu 5: TSCĐ ghi tăng 11/11, giá trị tính KH 72tr/năm (6tr/tháng). Khấu hao tháng 11 là bao nhiêu?",
+                a: ["6 triệu", "3,8 triệu (19 ngày)", "4 triệu (tính từ 11/11 đến 30/11 là 20 ngày)", "Tùy chọn tròn tháng hay theo ngày"],
+                correct: 2
+            },
+            {
+                q: "Câu 6: Mua ô tô giá 2 tỷ thì khai báo như thế nào trên phần mềm (để đúng luật thuế)?",
+                a: ["Nguyên giá = 2 tỷ, Giá trị tính KH = 1,6 tỷ", "Nguyên giá = Giá trị tính KH = 1,6 tỷ", "Nguyên giá = Giá trị tính KH = 2 tỷ", "Nguyên giá = Giá trị tính KH = 2 tỷ, Giá trị tính KH theo luật = 1,6 tỷ"],
+                correct: 3
+            },
+            // Phần 2: CCDC
+            {
+                q: "Câu 7: Tại sao khi ghi tăng CCDC, tab nguồn gốc không chọn được chứng từ phát sinh?",
+                a: ["Chứng từ giá trị bằng 0", "Hạch toán sai TK (không phải Nợ 242...)", "Đã chọn cho CCDC khác", "Cả 3 đáp án đều đúng"],
+                correct: 3
+            },
+            {
+                q: "Câu 8: Muốn thay đổi đối tượng phân bổ CCDC từ tháng này về sau cần làm gì?",
+                a: ["Không thể thay đổi", "Sửa ở tab Hạch toán các tháng sau", "Thêm/sửa chứng từ phân bổ tháng này, Sửa lại tab Phân bổ", "Sửa mã CCDC tại danh mục"],
+                correct: 2
+            },
+            {
+                q: "Câu 9: Làm thế nào để kiểm tra lệch giữa CCDC và Sổ cái?",
+                a: ["Dùng chức năng Kiểm tra, đối chiếu chứng từ", "Xem Báo cáo đối chiếu CCDC và sổ cái", "Cả 2 đáp án đều đúng"],
+                correct: 2
+            },
+            {
+                q: "Câu 10: Khai báo các khoản chi phí cần phân bổ nhiều kỳ (Chi phí trả trước) vào đâu?",
+                a: ["Phân hệ Tổng hợp", "Phân hệ Chi phí trả trước", "Phân hệ Công cụ dụng cụ / tab Chi phí trả trước"],
+                correct: 2
+            },
+            {
+                q: "Câu 11: Khi báo lỗi “Không xóa được CCDC vì đã có phát sinh”, cần làm gì đầu tiên?",
+                a: ["Chủ động xóa CCDC ở sổ theo dõi", "Xóa tất cả các phát sinh liên quan (phân bổ, ghi giảm...) đã lập trước đó", "Chờ phần mềm tự xóa", "Thoát và đăng nhập lại"],
+                correct: 1
+            },
+            {
+                q: "Câu 12: Làm thế nào để khai báo CCDC đầu kỳ?",
+                a: ["Vào Tiện ích / Nhập số dư ban đầu", "Vào phân hệ CCDC / Chọn Khai báo đầu kỳ", "Cả A và B đều đúng"],
+                correct: 2
+            },
+            {
+                q: "Câu 13: Tháng đầu tiên phân bổ CCDC muốn tính từ ngày ghi tăng (không tròn tháng)?",
+                a: ["Phần mềm chưa hỗ trợ", "Vào Tùy chọn chung/Khác tích 'Phân bổ từ ngày ghi tăng'", "Tự gõ lại số tiền", "Tích chọn khi ghi tăng"],
+                correct: 1
+            },
+            {
+                q: "Câu 14: Đối chiếu số dư cuối tài khoản 242 với số liệu nào?",
+                a: ["Giá trị còn lại CCDC", "Giá trị còn lại Chi phí trả trước", "Cả A và B đều đúng"],
+                correct: 2
+            },
+            {
+                q: "Câu 15: Vào đâu để thực hiện bút toán phân bổ chi phí trả trước?",
+                a: ["Tab Phân bổ chi phí trả trước", "Nhấn Thêm phân bổ tại tab Chi phí trả trước", "Phân hệ CCDC \\ Tab Chi phí trả trước \\ Tab Phân bổ CP trả trước \\ Thêm..."],
+                correct: 2
+            },
+            // Phần 3: Kho
+            {
+                q: "Câu 16: Tại sao không nhập được số lượng > 1 cho một mã quy cách trên phiếu nhập?",
+                a: ["Do chưa tích ô 'Cho phép trùng' ở Danh mục Mã quy cách", "Do chưa bấm F6", "Do chỉ chọn dùng 1 mã"],
+                correct: 0
+            },
+            {
+                q: "Câu 17: Muốn theo dõi hàng nhận gia công thì phải làm thế nào?",
+                a: ["Theo dõi ngoài excel", "Tích chọn trong Tùy chọn -> Tạo kho riêng -> Chọn cột 'Hàng hóa giữ hộ gia công' khi hạch toán", "Chỉ cần tạo kho riêng"],
+                correct: 1
+            },
+            {
+                q: "Câu 18: Phần mềm báo xuất quá số lượng tồn kho có thể do nguyên nhân nào?",
+                a: ["Xuất trước giờ nhập cùng ngày", "Chưa ghi sổ chứng từ nhập", "Nhập trùng dòng trên phiếu xuất", "Cả 3 đáp án đều đúng"],
+                correct: 3
+            },
+            {
+                q: "Câu 19: Chuyển kho chi nhánh: Chi nhánh nhận hàng sẽ nhận được thông báo để sinh phiếu nhập?",
+                a: ["Đúng", "Sai"],
+                correct: 0
+            },
+            {
+                q: "Câu 20: Nguyên nhân lệch Kho và Sổ cái (15x)?",
+                a: ["Hạch toán sai tài khoản kho", "Hạch toán vào TK kho nhưng trên chứng từ khác (không phải Nhập/Xuất)", "Chưa phân bổ đủ CP mua hàng", "Cả 3 đáp án đều đúng"],
+                correct: 3
+            },
+            {
+                q: "Câu 21: Tìm kiếm hàng hóa bị âm kho tồn cuối nhanh nhất?",
+                a: ["Dùng chức năng Kiểm tra, đối chiếu chứng từ / mục Kho", "Xem sổ chi tiết", "Xem tổng hợp tồn kho"],
+                correct: 0
+            },
+            {
+                q: "Câu 22: PP Bình quân cuối kỳ, mặt hàng không lên đơn giá vốn do đâu?",
+                a: ["Sai tỷ lệ chuyển đổi", "Xuất quá số lượng tồn", "Chứng từ nhập giá = 0", "Cả 3 đáp án đều đúng"],
+                correct: 3
+            },
+            {
+                q: "Câu 23: Tính giá đích danh, phím tắt chọn lại chứng từ đối trừ?",
+                a: ["F3", "F8", "F6", "F2"],
+                correct: 1
+            },
+            {
+                q: "Câu 24: Sổ chi tiết vật tư bị âm giá trị tại một số thời điểm (cuối kỳ không âm) do đâu?",
+                a: ["PP Bình quân tức thời", "PP Nhập trước xuất trước", "PP Bình quân cuối kỳ (trong kỳ biến động, cuối kỳ mới tính lại)"],
+                correct: 2
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            questions.forEach((item, index) => {
+                let html = `<div class="question-block" id="q-block-${index}">
+                <div class="question-title">${item.q}</div>
+                <div class="answers">`;
+
+                item.a.forEach((ans, ansIndex) => {
+                    html += `<label id="label-${index}-${ansIndex}">
+                            <input type="radio" name="q${index}" value="${ansIndex}"> ${ans}
+                         </label>`;
+                });
+
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            questions.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const block = document.getElementById(`q-block-${index}`);
+                const correctLabel = document.getElementById(`label-${index}-${item.correct}`);
+
+                // Reset styles
+                block.querySelectorAll('label').forEach(l => l.classList.remove('correct-answer', 'wrong-answer'));
+
+                if (selected) {
+                    const val = parseInt(selected.value);
+                    const selectedLabel = document.getElementById(`label-${index}-${val}`);
+
+                    if (val === item.correct) {
+                        score++;
+                        selectedLabel.classList.add('correct-answer');
+                    } else {
+                        selectedLabel.classList.add('wrong-answer');
+                        correctLabel.classList.add('correct-answer'); // Show correct one
+                    }
+                } else {
+                    // If not selected, just show the correct one
+                    correctLabel.classList.add('correct-answer');
+                }
+            });
+
+            // Show score
+            const scoreBox = document.getElementById('score-box');
+            scoreBox.style.display = 'block';
+            scoreBox.innerHTML = `Bạn trả lời đúng ${score}/${questions.length} câu. <br> (${Math.round(score / questions.length * 100)}%)`;
+            scoreBox.style.backgroundColor = score >= 15 ? '#d4edda' : '#fff3cd';
+
+            // Toggle buttons
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('retryBtn').style.display = 'block';
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Init
+        renderQuiz();
+    </script>
+
+</body>
+
+</html>
